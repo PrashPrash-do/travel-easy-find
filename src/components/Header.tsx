@@ -14,10 +14,10 @@ const Header = () => {
           <a href="/" className="text-sm font-medium hover:text-teal-600 transition-colors">Home</a>
           <a href="#destinations" className="text-sm font-medium hover:text-teal-600 transition-colors">Destinations</a>
           <a href="#short-distance" className="text-sm font-medium hover:text-teal-600 transition-colors">Short Distance</a>
-          <Button variant="outline" className="text-sm">Sign In</Button>
-          <Button className="text-sm bg-teal-600 hover:bg-teal-700">Sign Up</Button>
+          <a href="#transport" className="hover:text-teal-600">Transport</a>
+          <a href="#bookings" className="hover:text-teal-600">My Bookings</a>
         </nav>
-        <Button variant="ghost" className="md:hidden">Menu</Button>
+        <a href="#bookings" className="md:hidden font-medium">My Bookings</a>
       </div>
     </header>
   );

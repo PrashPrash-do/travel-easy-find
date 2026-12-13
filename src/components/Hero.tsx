@@ -11,8 +11,9 @@ const Hero = () => {
   
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Searching for:", searchDestination);
-    // In a real app, this would trigger a search or navigation
+    const short = activeTab === 'short-distance';
+    if (!short) window.dispatchEvent(new CustomEvent('spot-search', { detail: searchDestination.trim() }));
+    document.getElementById(short ? 'short-distance' : 'destinations')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (

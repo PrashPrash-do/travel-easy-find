@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
@@ -12,6 +12,7 @@ interface TouristSpotProps {
 }
 
 const TouristSpot = ({ name, description, image, rating }: TouristSpotProps) => {
+  const [open, setOpen] = useState(false);
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-all">
       <div className="relative">
@@ -42,8 +43,9 @@ const TouristSpot = ({ name, description, image, rating }: TouristSpotProps) => 
         <CardTitle>{name}</CardTitle>
         <CardDescription className="line-clamp-2">{description}</CardDescription>
       </CardHeader>
+      {open && <p className="px-6 pb-3 text-sm text-gray-600">Rated {rating.toFixed(1)} out of 5 (sample data). Use Short Distance below to estimate a ride to {name}.</p>}
       <CardFooter className="justify-end pb-4">
-        <Button variant="outline" className="text-sm">More Details</Button>
+        <Button variant="outline" className="text-sm" onClick={() => setOpen(!open)}>{open ? "Hide details" : "More Details"}</Button>
       </CardFooter>
     </Card>
   );
@@ -77,6 +79,14 @@ const TouristSpots = () => {
     },
   ];
 
+  const [query, setQuery] = useState('');
+  useEffect(() => {
+    const onSearch = (e: Event) => setQuery((e as CustomEvent<string>).detail);
+    window.addEventListener('spot-search', onSearch);
+    return () => window.removeEventListener('spot-search', onSearch);
+  }, []);
+  const shown = spots.filter((s) => `${s.name} ${s.description}`.toLowerCase().includes(query.toLowerCase()));
+
   return (
     <section className="py-16" id="destinations">
       <div className="container mx-auto px-4">
@@ -89,7 +99,8 @@ const TouristSpots = () => {
           </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {spots.map((spot, index) => (
+            {!shown.length && <p>No destinations match "{query}".</p>}
+            {shown.map((spot, index) => (
               <TouristSpot
                 key={index}
                 name={spot.name}

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Car, Bus, Truck } from "lucide-react";
 import { toast } from "sonner";
+import { addBooking } from "@/bookings";
 
 const ShortDistanceBooking = () => {
   const [origin, setOrigin] = useState('');
@@ -28,7 +29,7 @@ const ShortDistanceBooking = () => {
     }
     
     // Simulate distance calculation - in a real app this would use Maps API
-    const simulatedDistance = Math.floor(Math.random() * 15) + 5;
+    const simulatedDistance = ([...(origin + destination).toLowerCase()].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 15) + 5;
     setDistance(simulatedDistance);
     
     // Calculate fare based on distance and vehicle type
@@ -44,7 +45,8 @@ const ShortDistanceBooking = () => {
   };
   
   const handleBooking = () => {
-    toast.success("Booking confirmed! A driver will contact you shortly.");
+    addBooking(`${origin} to ${destination} (${vehicleType})`, fare + (vehicleType === 'car' ? 50 : vehicleType === 'suv' ? 80 : 100));
+    toast.success("Demo booking saved under My Bookings.");
     // Reset form
     setOrigin('');
     setDestination('');
@@ -128,7 +130,7 @@ const ShortDistanceBooking = () => {
                 </div>
                 
                 <div className="bg-gray-50 rounded-lg p-6 flex flex-col">
-                  <h3 className="font-semibold text-lg mb-4">Fare Details</h3>
+                  <h3 className="font-semibold text-lg mb-4">Fare Estimate (demo)</h3>
                   
                   {isCalculated ? (
                     <>

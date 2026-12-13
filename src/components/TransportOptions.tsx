@@ -2,6 +2,8 @@
 import React from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Car, Bus, Train, Clock, Map } from "lucide-react";
+import { toast } from "sonner";
+import { addBooking } from "@/bookings";
 import { Button } from "@/components/ui/button";
 
 interface TransportOptionProps {
@@ -39,7 +41,7 @@ const TransportOption = ({ type, name, price, time, distance }: TransportOptionP
             </div>
           </div>
           <div className="text-right">
-            <div className="text-lg font-bold">${price}</div>
+            <div className="text-lg font-bold">₹{price}</div>
             <div className="text-sm text-muted-foreground">per person</div>
           </div>
         </div>
@@ -57,7 +59,7 @@ const TransportOption = ({ type, name, price, time, distance }: TransportOptionP
         </div>
       </CardContent>
       <CardFooter>
-        <Button className="w-full bg-teal-600 hover:bg-teal-700">Book Now</Button>
+        <Button onClick={() => { addBooking(name, price); toast.success(`${name} booked (demo)`); }} className="w-full bg-teal-600 hover:bg-teal-700">Book Now</Button>
       </CardFooter>
     </Card>
   );
@@ -79,21 +81,21 @@ const TransportOptions = () => {
             <TransportOption 
               type="car" 
               name="Private Car" 
-              price={45} 
+              price={450} 
               time="1h 15m" 
               distance="45 km"
             />
             <TransportOption 
               type="bus" 
               name="Express Bus" 
-              price={15} 
+              price={150} 
               time="1h 45m" 
               distance="45 km"
             />
             <TransportOption 
               type="train" 
               name="Fast Train" 
-              price={25} 
+              price={250} 
               time="55m" 
               distance="45 km"
             />

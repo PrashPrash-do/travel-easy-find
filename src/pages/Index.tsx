@@ -5,6 +5,7 @@ import Hero from '@/components/Hero';
 import TransportOptions from '@/components/TransportOptions';
 import TouristSpots from '@/components/TouristSpots';
 import ShortDistanceBooking from '@/components/ShortDistanceBooking';
+import MyBookings from '@/components/MyBookings';
 import Footer from '@/components/Footer';
 
 const Index = () => {
@@ -16,6 +17,7 @@ const Index = () => {
         <TransportOptions />
         <TouristSpots />
         <ShortDistanceBooking />
+        <MyBookings />
       </main>
       <Footer />
     </div>
