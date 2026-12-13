@@ -11,7 +11,7 @@ const Header = () => {
           <h1 className="text-xl font-bold bg-gradient-to-r from-teal-600 to-navy-600 bg-clip-text text-transparent">TravelNest</h1>
         </div>
         <nav className="hidden md:flex gap-6 items-center">
-          <a href="/" className="text-sm font-medium hover:text-teal-600 transition-colors">Home</a>
+          <a href={import.meta.env.BASE_URL} className="text-sm font-medium hover:text-teal-600 transition-colors">Home</a>
           <a href="#destinations" className="text-sm font-medium hover:text-teal-600 transition-colors">Destinations</a>
           <a href="#short-distance" className="text-sm font-medium hover:text-teal-600 transition-colors">Short Distance</a>
           <a href="#transport" className="hover:text-teal-600">Transport</a>
