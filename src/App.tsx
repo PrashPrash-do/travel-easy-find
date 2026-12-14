@@ -52,7 +52,7 @@ export default function App() {
       <header><a href="#plan" className="logo">TravelNest</a><nav><a href="#places">Places</a><a href="#bookings">My bookings ({list.length})</a></nav></header>
       <main>
         <section id="plan" className="plan">
-          <h1>Where to next?</h1>
+          <h1 aria-label="Where to next?">Next stop: <span className="roll" aria-hidden="true"><span>{[...places.slice(1), places[1]].map((p, i) => <b key={i}>{p.name.split(' ').pop()}?</b>)}</span></span></h1>
           <p>Pick two points and watch your route. Fares are sample figures for a demo.</p>
           <div className="board">
             <svg viewBox="0 0 620 290" role="img" aria-label={`Route from ${a.name} to ${b.name}`}>
