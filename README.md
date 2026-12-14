@@ -1,10 +1,11 @@
 # TravelNest
 
-Demo travel booking app: search destinations, estimate fares and manage bookings. No real rides are booked.
+Demo trip planner: animated route map, fare estimate and bookings saved in the browser.
 
-Built with React, TypeScript, Vite and Tailwind CSS.
+Built with React, TypeScript and Vite. Plain CSS, self-hosted fonts.
 
-    npm install
-    npm run dev
-
-Deploy: import this repo in Netlify; `netlify.toml` holds the settings.
+```sh
+npm install
+npm run dev
+npm run build
+```
