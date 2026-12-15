@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react';
 import { useReveal } from './useReveal';
 
 const places = [
@@ -9,6 +9,17 @@ const places = [
   { id: 'mosque', name: 'Ancient Mosque', x: 420, y: 230 },
   { id: 'observatory', name: 'Star Observatory', x: 540, y: 190 },
 ];
+// Free photos under the Unsplash License, loaded from Unsplash's image host.
+const photos: Record<string, [string, string]> = {
+  centre: ['photo-1589165742003-a9444b983b84', 'Raghavendra Prasad'],
+  airport: ['photo-1783114910394-84dc874a373e', 'Aaron Mrvelj'],
+  summit: ['photo-1782831716671-e03b43aa0d27', 'Nitish Narayan'],
+  river: ['photo-1625863045728-dd8877644fd8', 'Karsten Winegeart'],
+  mosque: ['photo-1763390932982-dd8fcc3aa936', 'Zoshua Colah'],
+  observatory: ['photo-1750622003734-22f4be859201', 'Haotian Zheng'],
+};
+const src = (id: string, w: number) => `https://images.unsplash.com/${photos[id][0]}?auto=format&fit=crop&w=${w}&q=70`;
+const glow = (e: PointerEvent<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--mx', `${e.clientX - r.x}px`); e.currentTarget.style.setProperty('--my', `${e.clientY - r.y}px`); };
 const rides = { car: { name: 'Car', base: 50, km: 12, kmph: 36 }, suv: { name: 'SUV', base: 80, km: 16, kmph: 34 }, van: { name: 'Van', base: 100, km: 19, kmph: 30 } };
 type Ride = keyof typeof rides;
 const spots = [
@@ -70,6 +81,7 @@ export default function App() {
               <label>To<select value={to} onChange={(e) => setTo(e.target.value)}>{places.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
               <fieldset><legend>Ride</legend>{(Object.keys(rides) as Ride[]).map((k) => <label key={k}><input type="radio" name="ride" checked={ride === k} onChange={() => setRide(k)} /><span>{rides[k].name}<small>₹{rides[k].km}/km</small></span></label>)}</fieldset>
               {same ? <p className="ticket">Choose two different places.</p> : <div className="ticket" key={fare + path}><span><small>Distance</small>{km} km</span><span><small>Time</small>{mins} min</span><span><small>Fare</small>₹{fare}</span></div>}
+              {!same && <figure className="dest" key={to}><img src={src(to, 700)} alt="" onError={(e) => e.currentTarget.parentElement!.remove()} /><figcaption>{b.name}</figcaption></figure>}
               <button className="btn" disabled={same}>Book this ride</button>
               <p role="status" className="note">{note}</p>
             </form>
@@ -79,8 +91,9 @@ export default function App() {
         <section id="places" className="places">
           <h2 data-reveal>Places worth the drive</h2>
           <div className="grid">{spots.map((s, i) => { const p = places.find((x) => x.id === s.id)!; return (
-            <article key={s.id} data-reveal style={{ transitionDelay: `${i * 90}ms` }}>
+            <article key={s.id} data-reveal onPointerMove={glow} style={{ transitionDelay: `${i * 90}ms` }}>
               <svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style={{ background: `linear-gradient(${s.sky[0]},${s.sky[1]})` }}>{s.art}</svg>
+              <img src={src(s.id, 600)} alt={p.name} loading="lazy" onError={(e) => e.currentTarget.remove()} />
               <h3>{p.name}</h3><p>{s.text}</p><button onClick={() => goTo(s.id)}>Plan a ride here</button>
             </article>); })}</div>
         </section>
@@ -92,7 +105,7 @@ export default function App() {
           {list.map((x) => <div className="stub" key={x.id}><span>{x.title}</span><strong>₹{x.price}</strong><button onClick={() => setList((l) => l.filter((y) => y.id !== x.id))}>Cancel</button></div>)}
         </section>
       </main>
-      <footer>TravelNest is a portfolio demo built by Prashanth Gowda S.</footer>
+      <footer>TravelNest is a portfolio demo built by Prashanth Gowda S.<small>Photos from Unsplash by {Object.values(photos).map((p) => p[1]).join(', ')}. The places are samples; the photos show the kind of place.</small></footer>
     </>
   );
 }
