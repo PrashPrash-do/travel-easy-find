@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent, type CSSProperties } from 'react';
 import { useReveal } from './useReveal';
 
 const places = [
@@ -38,6 +38,7 @@ export default function App() {
   const [ride, setRide] = useState<Ride>('car');
   const [list, setList] = useState<Booking[]>(read);
   const [note, setNote] = useState('');
+  const [broken, setBroken] = useState<string[]>([]);
   const timer = useRef<number>();
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* storage unavailable */ } }, [list]);
   useReveal();
@@ -62,11 +63,14 @@ export default function App() {
     <>
       <header><a href="#plan" className="logo">TravelNest</a><nav><a href="#places">Places</a><a href="#bookings">My bookings ({list.length})</a></nav></header>
       <main>
-        <section id="plan" className="plan">
+        <section id="plan" className="plan" style={{ '--hero': `url("${src('summit', 1800)}")` } as CSSProperties}>
           <h1 aria-label="Where to next?">Next stop: <span className="roll" aria-hidden="true"><span>{[...places.slice(1), places[1]].map((p, i) => <b key={i}>{p.name.split(' ').pop()}?</b>)}</span></span></h1>
           <p>Pick two points and watch your route. Fares are sample figures for a demo.</p>
           <div className="board">
-            <svg viewBox="0 0 620 290" role="img" aria-label={`Route from ${a.name} to ${b.name}`}>
+            <div className={`view${broken.includes(to) ? ' nophoto' : ''}`}>
+              {!broken.includes(to) && <img className="big" key={to} src={src(to, 1200)} alt={b.name} onError={() => setBroken((x) => [...x, to])} />}
+              <strong className="where">{b.name}</strong>
+              <svg viewBox="0 0 620 290" role="img" aria-label={`Route from ${a.name} to ${b.name}`}>
               <path d="M0 190C160 120 240 290 620 130" fill="none" stroke="#7fc4ee" strokeWidth="22" opacity=".55" />
               {!same && <g key={path}><path d={path} className="road" /><path d={path} className="dash" /><g className="car"><animateMotion dur="3.2s" repeatCount="indefinite" path={path} rotate="auto" /><rect x="-16" y="-9" width="32" height="18" rx="6" fill="#ff6b57" /><rect x="0" y="-6" width="8" height="12" rx="2" fill="#fff" /></g></g>}
               {places.map((p) => (
@@ -75,13 +79,13 @@ export default function App() {
                 </g>
               ))}
             </svg>
+            </div>
             <form onSubmit={book}>
               <label>From<select value={from} onChange={(e) => setFrom(e.target.value)}>{places.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
               <button type="button" className="swap" onClick={() => { setFrom(to); setTo(from); }}>Swap</button>
               <label>To<select value={to} onChange={(e) => setTo(e.target.value)}>{places.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
               <fieldset><legend>Ride</legend>{(Object.keys(rides) as Ride[]).map((k) => <label key={k}><input type="radio" name="ride" checked={ride === k} onChange={() => setRide(k)} /><span>{rides[k].name}<small>₹{rides[k].km}/km</small></span></label>)}</fieldset>
               {same ? <p className="ticket">Choose two different places.</p> : <div className="ticket" key={fare + path}><span><small>Distance</small>{km} km</span><span><small>Time</small>{mins} min</span><span><small>Fare</small>₹{fare}</span></div>}
-              {!same && <figure className="dest" key={to}><img src={src(to, 700)} alt="" onError={(e) => e.currentTarget.parentElement!.remove()} /><figcaption>{b.name}</figcaption></figure>}
               <button className="btn" disabled={same}>Book this ride</button>
               <p role="status" className="note">{note}</p>
             </form>
