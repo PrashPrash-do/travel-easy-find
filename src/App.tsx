@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState, type FormEvent, type PointerEvent, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type PointerEvent, type CSSProperties } from 'react';
 import { useReveal } from './useReveal';
+
+const World = lazy(() => import('./World'));
 
 const places = [
   { id: 'centre', name: 'City centre', x: 90, y: 230 },
@@ -61,7 +63,7 @@ export default function App() {
 
   return (
     <>
-      <header><a href="#plan" className="logo">TravelNest</a><nav><a href="#places">Places</a><a href="#bookings">My bookings ({list.length})</a></nav></header>
+      <header><a href="#plan" className="logo">TravelNest</a><nav><a href="city/index.html">City</a><a href="#world">3D map</a><a href="#places">Places</a><a href="#bookings">My bookings ({list.length})</a></nav></header>
       <main>
         <section id="plan" className="plan" style={{ '--hero': `url("${src('summit', 1800)}")` } as CSSProperties}>
           <h1 aria-label="Where to next?">Next stop: <span className="roll" aria-hidden="true"><span>{[...places.slice(1), places[1]].map((p, i) => <b key={i}>{p.name.split(' ').pop()}?</b>)}</span></span></h1>
@@ -90,6 +92,12 @@ export default function App() {
               <p role="status" className="note">{note}</p>
             </form>
           </div>
+        </section>
+
+        <section id="world" className="island">
+          <h2>Explore before you go</h2>
+          <p>Drag to spin, tap a place to zoom in, and slide through the day.</p>
+          <Suspense fallback={<div className="world" />}><World places={places} from={from} to={to} onRide={goTo} /></Suspense>
         </section>
 
         <section id="places" className="places">
