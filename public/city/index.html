@@ -11,6 +11,7 @@
 html,body{height:100%;overflow:hidden}
 body{font:500 15px/1.45 'Hanken Grotesk','Hanken Grotesk Variable',system-ui,sans-serif;background:#1F2C47;--ink:#fff;color:var(--ink)}
 #title{position:fixed;top:2vh;left:2vw;z-index:0;white-space:nowrap;font:800 100px/1 'Anybody','Anybody Variable',system-ui,sans-serif;font-stretch:120%;color:#fff;user-select:none}
+#title br{display:none}#title.stack{line-height:.95;text-align:center}#title.stack br{display:inline}
 #title span{display:inline-block;transform:translateY(110%);opacity:0;transition:transform .5s cubic-bezier(.16,1,.3,1),opacity .5s}
 #title.in span{transform:none;opacity:1}
 canvas#gl{position:fixed;inset:0;z-index:1;width:100%;height:100%;touch-action:none}
@@ -26,6 +27,7 @@ canvas#gl{position:fixed;inset:0;z-index:1;width:100%;height:100%;touch-action:n
 .label.hot{background:#F7B21A;color:#15181D}.label.hot p{display:block}
 .diving #title{opacity:0}#title{transition:opacity .3s}
 .diving .label{opacity:0!important;pointer-events:none}
+#plan{position:fixed;right:40px;bottom:104px;z-index:3;color:var(--ink);font-weight:600;font-size:13px;border:1px solid currentColor;border-radius:3px;padding:8px 12px;text-decoration:none}
 #card{position:fixed;left:40px;bottom:40px;z-index:4;width:360px;max-width:calc(100% - 32px);background:#15181D;color:#fff;border-radius:3px;padding:24px}
 #card[hidden]{display:none}
 #card .h{color:#F7B21A;font-weight:600;font-size:13px}
@@ -36,7 +38,7 @@ canvas#gl{position:fixed;inset:0;z-index:1;width:100%;height:100%;touch-action:n
 #card button{font:600 14px inherit;font-family:inherit;border-radius:3px;padding:10px 14px;cursor:pointer;border:1px solid #fff;background:none;color:#fff;margin:0 6px 6px 0}
 #card button.y{background:#F7B21A;border-color:#F7B21A;color:#15181D}
 #err{position:fixed;inset:0;display:grid;place-content:center;padding:24px;z-index:9}
-@media(max-width:700px){#clock{left:16px}#time{font-size:52px}#clock div:last-child{max-width:200px;font-size:13px}#hint{right:16px;max-width:130px;font-size:12px}#card{left:16px;bottom:16px;padding:18px}}
+@media(max-width:700px){#clock{left:16px}#time{font-size:52px}#clock div:last-child{max-width:200px;font-size:13px}#plan{right:16px;bottom:112px}#hint{right:16px;max-width:130px;font-size:12px}#card{left:16px;bottom:16px;padding:18px}}
 </style>
 </head>
 <body>
@@ -45,6 +47,7 @@ canvas#gl{position:fixed;inset:0;z-index:1;width:100%;height:100%;touch-action:n
 <div id="clock" class="ui"><div id="time"></div><div id="line"></div></div>
 <div id="hint" class="ui"></div>
 <canvas id="ruler" class="ui"></canvas>
+<a id="plan" class="ui" href="../index.html">Plan a ride</a>
 <div id="card" hidden></div>
 <script type="module">
 import * as THREE from 'three';
@@ -163,6 +166,7 @@ for (let i = 0; i < xs.length-1; i++) for (let j = 0; j < zs.length-1; j++) {
       if (near(30) && cx > 45) h = Math.min(h, rr(9,14));
       if (near(66) && cx < 50) h = Math.min(h, rr(9,15));
       if (near(54) && cx > 63) h = Math.min(h, rr(12,20));
+      else if (near(54) && cx > 44) h = Math.min(h, rr(24,34)); // let Theatre Row breathe
       lots.push({ x:cx, z, w:w-.25, d:depth-.25, h, dist:d, color:new THREE.Color(pick(palette)).offsetHSL(0, 0, rr(-.05,.05)) });
     }
   }
@@ -261,10 +265,10 @@ for (const l of lots) {
   if (face === null) continue;
   const c = pick(['#ff3d81','#19c3ff','#ffd21a','#7c4dff','#2ee6a0']);
   const m = new THREE.MeshStandardMaterial({ color:c, emissive:c, emissiveIntensity:0, side:THREE.DoubleSide });
-  const o = new THREE.Mesh(new THREE.PlaneGeometry(l.w*.8, rr(2.2,4)), m);
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(l.w*.92, rr(3.5,6)), m);
   o.position.set(l.x, rr(3,7), face); block.add(o); boards.push({ o, m, l });
-  const blade = new THREE.Mesh(new THREE.PlaneGeometry(1.1, rr(2.5,5)), m); // sticks out, so it reads from along the street
-  blade.position.set(l.x + l.w*.45, rr(5,11), face + (face > l.z ? .55 : -.55)); blade.rotation.y = Math.PI/2; block.add(blade); boards.push({ o:blade, m, l });
+  const blade = new THREE.Mesh(new THREE.PlaneGeometry(1.6, rr(3.5,7)), m); // sticks out, so it reads from along the street
+  blade.position.set(l.x + l.w*.45, rr(5,11), face + (face > l.z ? .8 : -.8)); blade.rotation.y = Math.PI/2; block.add(blade); boards.push({ o:blade, m, l });
 }
 const lanternMat = new THREE.MeshStandardMaterial({ color:'#5a1208', emissive:'#FF5A3A', emissiveIntensity:.2, toneMapped:false });
 const lanterns = new THREE.Group(); block.add(lanterns);
@@ -293,7 +297,7 @@ for (const x of [-2,2]) {
 }
 
 /* ---------- title, labels, card ---------- */
-$('title').innerHTML = [...COPY.TITLE].map((c,i) => `<span style="transition-delay:${i*.06}s">${c}</span>`).join('');
+$('title').innerHTML = [...COPY.TITLE].map((c,i) => `${i === 6 ? '<br>' : ''}<span style="transition-delay:${i*.06}s">${c}</span>`).join('');
 $('hint').textContent = COPY.HINT;
 const fmt = h => { const m = Math.round(mod(h,24)*60) % 1440, H = Math.floor(m/60); return [`${H%12 || 12}:${String(m%60).padStart(2,'0')}`, H < 12 ? 'AM' : 'PM']; };
 const labels = COPY.PLACES.map((p,i) => {
@@ -321,19 +325,21 @@ function frame() {
   W = innerWidth; H = innerHeight;
   renderer.setSize(W, H, false);
   camera.aspect = W/H; camera.clearViewOffset(); camera.fov = 20.4; camera.updateProjectionMatrix();
-  const narrow = W < 700, top = narrow ? .17 : .08, bottom = narrow ? .76 : .86;
+  const narrow = W < 700, top = narrow ? .24 : .08, bottom = narrow ? .75 : .86;
   const tip = new THREE.Vector3(0,80,0), corner = new THREE.Vector3(0,-6,70.7), sides = [new THREE.Vector3(70.7,0,0)];
   const screen = (v,d) => { camera.position.set(0, d*Math.sin(EL), d*Math.cos(EL)); camera.lookAt(0,0,0); camera.updateMatrixWorld(); return v.clone().project(camera); };
   let lo = 150, hi = 1500;
   for (let i = 0; i < 30; i++) {
     const d = (lo+hi)/2;
     const tall = (screen(tip,d).y - screen(corner,d).y)/2 > bottom - top;
-    const wide = screen(sides[0],d).x > (narrow ? 1.04 : .96);
+    const wide = screen(sides[0],d).x > (narrow ? 1.3 : .96);
     if (tall || wide) lo = d; else hi = d;
   }
   const y = (1 - screen(corner,hi).y)/2;
   orbit = { dist:hi, offY:(y - bottom)*H, offX:0 };
   const t = $('title'); t.style.fontSize = '100px'; t.style.fontSize = (100 * W*.96 / t.offsetWidth) + 'px';
+  t.classList.toggle('stack', narrow);
+  if (narrow) { t.style.fontSize = '100px'; t.style.fontSize = (100 * W*.94 / t.offsetWidth) + 'px'; }
   const r = $('ruler'), dpr = Math.min(devicePixelRatio,2); r.width = W*dpr; r.height = 44*dpr;
 }
 addEventListener('resize', frame);
